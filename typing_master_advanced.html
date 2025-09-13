@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Typing Master — Advanced Trainer (Single File)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#071027; --bg1:#0b2540; --glass: rgba(255,255,255,0.03);
+  --muted:#9fb0c9;
+  --accent1:#FF6B6B; --accent2:#FFD166; --accent3:#6EE7B7; --accent4:#93C5FD; --accent5:#FBCB8A;
+  --card-grad: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:"Inter",system-ui,Segoe UI,Roboto,Arial;
+  background: radial-gradient(1200px 600px at 10% 10%, rgba(99,102,241,0.08), transparent),
+              linear-gradient(180deg,var(--bg0),var(--bg1));
+  color:#e8f2ff; -webkit-font-smoothing:antialiased;
+  padding:20px; display:flex;align-items:center;justify-content:center;
+}
+.app{
+  width:1100px; max-width:98vw; background:var(--card-grad); border-radius:14px; padding:18px; box-shadow:0 20px 60px rgba(2,6,23,0.7);
+  display:grid; grid-template-columns: 360px 1fr; gap:18px; align-items:start; max-height:92vh; overflow:hidden;
+}
+/* Banner top (span across both columns) */
+.banner{
+  grid-column: 1 / -1;
+  text-align:center;
+  font-family: "Inter", sans-serif;
+  font-weight:800;
+  font-size:20px;
+  letter-spacing:0.6px;
+  margin-bottom:6px;
+  background: linear-gradient(90deg,#ff7a59,#ff3cac,#6ec6ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow:0 6px 22px rgba(100,120,180,0.12);
+}
+
+/* LEFT PANEL */
+.panel{ background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); padding:16px; border-radius:12px; overflow:auto; max-height:70vh;}
+.logo{display:flex;gap:12px;align-items:center}
+.logo .icon{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent4),var(--accent3));display:flex;align-items:center;justify-content:center;font-weight:800;color:#022;box-shadow:0 8px 24px rgba(14,30,70,0.35)}
+h1{margin:6px 0 0;font-size:18px}
+.lead{color:var(--muted);margin:6px 0 12px;font-size:13px}
+
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--glass);padding:10px;border-radius:10px;text-align:center;border:1px solid rgba(255,255,255,0.02)}
+.stat .label{font-size:12px;color:var(--muted)}
+.stat .value{font-weight:800;font-size:18px;margin-top:6px}
+
+.controls{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.btn{background:linear-gradient(90deg,#5eead4,#60a5fa);border:0;color:#022;padding:10px;border-radius:10px;font-weight:700;cursor:pointer;box-shadow:0 10px 30px rgba(8,12,30,0.5)}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);font-weight:700;padding:8px;border-radius:8px;cursor:pointer}
+
+.toggles{display:flex;gap:8px;align-items:center;margin-top:6px;color:var(--muted);font-size:13px}
+.level-list{margin-top:12px;max-height:360px;overflow:auto;padding-right:6px;border-radius:8px}
+.level-item{display:flex;align-items:center;justify-content:space-between;padding:8px;border-radius:8px;margin-bottom:6px;background:transparent}
+.level-item.locked{opacity:0.45}
+
+/* RIGHT */
+.main{background:linear-gradient(180deg, rgba(255,255,255,0.015), transparent);padding:14px;border-radius:12px;box-shadow:0 12px 40px rgba(3,8,23,0.5);min-height:640px;display:flex;flex-direction:column;overflow:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.progress{display:flex;align-items:center;gap:12px}
+.small{font-size:13px;color:var(--muted)}
+.bar{height:10px;width:420px;background:var(--glass);border-radius:8px;overflow:hidden}
+.bar > i{height:100%;display:block;background:linear-gradient(90deg,var(--accent4),var(--accent3));width:0%;transition:width 400ms ease}
+
+.metrics{display:flex;gap:10px;margin-top:12px}
+.metric{background:var(--glass);padding:12px;border-radius:10px;text-align:center;min-width:110px}
+.metric .lead{font-size:12px;color:var(--muted)}
+.metric .big{font-weight:800;font-size:18px;margin-top:6px}
+
+.stage{display:flex;gap:16px;margin-top:12px;flex:1;align-items:flex-start}
+.exercise{flex:1;background:linear-gradient(180deg, rgba(255,255,255,0.015), transparent);padding:14px;border-radius:12px;min-height:420px;border:1px solid rgba(255,255,255,0.02);display:flex;flex-direction:column}
+.side{width:320px;display:flex;flex-direction:column;gap:12px}
+
+/* Prompt */
+.prompt-box{font-size:18px;color:#dfefff;line-height:1.6;min-height:140px;padding:12px;border-radius:8px;background:rgba(0,0,0,0.25);overflow:auto}
+.char{padding:0 1px}
+.char.correct{background:rgba(34,197,94,0.12);color:#10b981;border-radius:4px}
+.char.incorrect{background:rgba(248,113,113,0.08);color:#fb7185;border-radius:4px}
+.char.cursor{border-left:2px solid #e6f2ff;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{border-color:transparent}}
+
+/* input */
+textarea.input{width:100%;min-height:84px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);padding:12px;background:rgba(0,0,0,0.12);color:inherit;font-size:16px;resize:none;outline:none}
+
+/* keyboard visual */
+.keyboard{margin-top:12px;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.02)}
+.row{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
+.key{min-width:42px;height:46px;border-radius:8px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--muted);border:1px solid rgba(255,255,255,0.02);user-select:none}
+.key.wide{min-width:90px}
+.key.space{min-width:380px}
+.key.active{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,0.6)}
+.finger-1{background:linear-gradient(180deg,var(--accent1),#ffb3b3);color:#3b0f0f}
+.finger-2{background:linear-gradient(180deg,var(--accent2),#ffe9a3);color:#5a3c00}
+.finger-3{background:linear-gradient(180deg,var(--accent3),#a6f6ce);color:#064e3b}
+.finger-4{background:linear-gradient(180deg,var(--accent4),#bbddff);color:#0b3a66}
+.finger-5{background:linear-gradient(180deg,var(--accent5),#ffe6c2);color:#5a2f00}
+
+/* hands */
+.hands{display:flex;justify-content:center;gap:20px;margin-top:8px;align-items:center}
+.hand{width:120px;height:90px;display:flex;justify-content:center;align-items:center;position:relative}
+.finger-dot{width:28px;height:28px;border-radius:50%;position:absolute;box-shadow:0 8px 18px rgba(0,0,0,0.5)}
+
+/* mini game canvas */
+.canvas-wrap{background:var(--glass);padding:8px;border-radius:8px}
+.canvas{width:100%;height:180px;background:linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0.15));border-radius:6px;display:block}
+
+/* small responsive */
+@media(max-width:1000px){
+  .app{grid-template-columns:1fr; padding:12px}
+  .side{width:auto}
+  .keyboard .key.space{min-width:240px}
+}
+</style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Typing Master Advanced">
+    <div class="banner">DEVELOPERS HI KAHDE – ADITYA Kr. & PRASHANT Kr.</div>
+
+    <!-- LEFT -->
+    <aside class="panel" aria-hidden="false">
+      <div class="logo">
+        <div class="icon">TT</div>
+        <div>
+          <h1>Typing Master — Advanced</h1>
+          <div class="lead">Learn touch typing step-by-step — color-coded fingers, 100 progressive levels</div>
+        </div>
+      </div>
+
+      <div class="stat-grid" style="margin-top:12px">
+        <div class="stat"><div class="label">Level</div><div class="value" id="ui-level">1</div></div>
+        <div class="stat"><div class="label">Progress</div><div class="value" id="ui-progress">0%</div></div>
+        <div class="stat"><div class="label">Best WPM</div><div class="value" id="ui-best">0</div></div>
+        <div class="stat"><div class="label">Played</div><div class="value" id="ui-played">0</div></div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="resume-btn">Resume</button>
+        <button class="ghost" id="reset-btn">Reset Progress</button>
+        <div class="toggles">
+          <label><input type="checkbox" id="sound-toggle" checked> Sound</label>
+          <label><input type="checkbox" id="guidance-toggle" checked> Finger Guide</label>
+        </div>
+      </div>
+
+      <h3 style="margin-top:12px">Levels</h3>
+      <div class="level-list" id="level-list" role="list"></div>
+
+      <h3 style="margin-top:8px">Quick Games</h3>
+      <div style="display:flex;gap:8px">
+        <button class="ghost" id="game-falling">Falling Words</button>
+        <button class="ghost" id="game-race">Paragraph Race</button>
+      </div>
+
+      <div style="margin-top:12px" class="small">Tips: Keep fingers on home row (ASDF • JKL;). Focus on accuracy first.</div>
+    </aside>
+
+    <!-- RIGHT -->
+    <main class="main" aria-live="polite">
+      <div class="top">
+        <div class="progress">
+          <div>
+            <div class="small">Current</div>
+            <div style="font-weight:800" id="top-level">1 / 100</div>
+          </div>
+          <div class="bar" aria-hidden="false"><i id="progress-bar"></i></div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="text-align:right">
+            <div class="small">Mode</div>
+            <div style="font-weight:800" id="mode-label">Training</div>
+          </div>
+          <button class="ghost" id="skip-btn">Skip</button>
+        </div>
+      </div>
+
+      <div class="metrics" style="margin-top:12px">
+        <div class="metric"><div class="lead">WPM</div><div class="big" id="stat-wpm">0</div></div>
+        <div class="metric"><div class="lead">Accuracy</div><div class="big" id="stat-acc">100%</div></div>
+        <div class="metric"><div class="lead">Errors</div><div class="big" id="stat-err">0</div></div>
+        <div class="metric"><div class="lead">Time</div><div class="big" id="stat-time">00:00</div></div>
+      </div>
+
+      <div class="stage">
+        <section class="exercise" aria-label="Typing exercise">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="small">Sub-level <span id="sub-level">1</span> • <span id="difficulty">Home Row</span></div>
+            <div style="display:flex;gap:8px">
+              <button class="ghost" id="restart-btn">Restart</button>
+              <button class="ghost" id="help-btn">How to</button>
+            </div>
+          </div>
+
+          <div class="prompt-box" id="prompt" tabindex="0">Preparing exercise...</div>
+
+          <textarea id="input" class="input" placeholder="Click here and start typing..."></textarea>
+
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+            <button class="btn" id="finish-btn">Finish</button>
+            <button class="ghost" id="next-btn">Next</button>
+            <div style="margin-left:auto;color:var(--muted);font-size:13px">Progress saved locally</div>
+          </div>
+
+          <div class="keyboard" id="keyboard" aria-hidden="false"></div>
+
+          <div class="hands" aria-hidden="false">
+            <div class="hand">
+              <div class="finger-dot" style="left:4px;top:36px;background:var(--accent1)"></div>
+              <div class="finger-dot" style="left:20px;top:20px;background:var(--accent2)"></div>
+              <div class="finger-dot" style="left:46px;top:8px;background:var(--accent3)"></div>
+              <div class="finger-dot" style="left:72px;top:6px;background:var(--accent4)"></div>
+              <div class="finger-dot" style="left:36px;bottom:6px;background:var(--accent5)"></div>
+            </div>
+            <div class="hand">
+              <div class="finger-dot" style="right:4px;top:36px;background:var(--accent1)"></div>
+              <div class="finger-dot" style="right:20px;top:20px;background:var(--accent2)"></div>
+              <div class="finger-dot" style="right:46px;top:8px;background:var(--accent3)"></div>
+              <div class="finger-dot" style="right:72px;top:6px;background:var(--accent4)"></div>
+              <div class="finger-dot" style="right:36px;bottom:6px;background:var(--accent5)"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side">
+          <div class="canvas-wrap">
+            <div style="font-weight:800">Mini-game: Falling Words</div>
+            <canvas id="falling-canvas" class="canvas" width="450" height="180"></canvas>
+            <div class="small" style="color:var(--muted);margin-top:6px">Type falling words into the main input to clear them.</div>
+          </div>
+
+          <div style="background:var(--glass);padding:10px;border-radius:10px">
+            <div style="font-weight:800">Level Details</div>
+            <div id="level-desc" style="color:var(--muted);margin-top:8px;font-size:13px"></div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="ghost" id="guide-btn">Toggle Guide</button>
+              <button class="btn" id="show-results">Results</button>
+            </div>
+          </div>
+
+          <div style="background:var(--glass);padding:10px;border-radius:10px">
+            <div style="font-weight:800">Leaderboard (Local)</div>
+            <div id="leaderboard" style="color:var(--muted);margin-top:8px;font-size:13px">No plays yet</div>
+          </div>
+        </aside>
+      </div>
+
+      <div style="margin-top:12px;color:var(--muted);font-size:13px;text-align:center">Designed to teach touch typing — start with the home row. Accuracy first, speed next.</div>
+    </main>
+  </div>
+
+<script>
+// Single-file Typing Master - Advanced
+(function(){
+  // Config
+  const TOTAL_LEVELS = 100;
+  const SUBLEVELS = 3;
+  const STATE_KEY = 'tmpro_state_v1';
+  const BOARD_KEY = 'tmpro_board_v1';
+
+  // DOM
+  const D = {
+    uiLevel: document.getElementById('ui-level'),
+    uiProgress: document.getElementById('ui-progress'),
+    uiBest: document.getElementById('ui-best'),
+    uiPlayed: document.getElementById('ui-played'),
+    resumeBtn: document.getElementById('resume-btn'),
+    resetBtn: document.getElementById('reset-btn'),
+    soundToggle: document.getElementById('sound-toggle'),
+    guidanceToggle: document.getElementById('guidance-toggle'),
+    levelList: document.getElementById('level-list'),
+    topLevel: document.getElementById('top-level'),
+    progressBar: document.getElementById('progress-bar'),
+    modeLabel: document.getElementById('mode-label'),
+    statWpm: document.getElementById('stat-wpm'),
+    statAcc: document.getElementById('stat-acc'),
+    statErr: document.getElementById('stat-err'),
+    statTime: document.getElementById('stat-time'),
+    subLevel: document.getElementById('sub-level'),
+    difficulty: document.getElementById('difficulty'),
+    prompt: document.getElementById('prompt'),
+    input: document.getElementById('input'),
+    keyboard: document.getElementById('keyboard'),
+    nextBtn: document.getElementById('next-btn'),
+    finishBtn: document.getElementById('finish-btn'),
+    restartBtn: document.getElementById('restart-btn'),
+    skipBtn: document.getElementById('skip-btn'),
+    helpBtn: document.getElementById('help-btn'),
+    guideBtn: document.getElementById('guide-btn'),
+    miniArea: document.getElementById('mini-area'),
+    leaderboard: document.getElementById('leaderboard'),
+    gameFalling: document.getElementById('game-falling'),
+    gameRace: document.getElementById('game-race'),
+    showResultsBtn: document.getElementById('show-results'),
+    fallingCanvas: document.getElementById('falling-canvas')
+  };
+
+  // State
+  const state = {
+    level:1, sub:1, bestWPM:0, plays:0, started:false, startTime:null, elapsed:0,
+    typedChars:0, correctChars:0, errors:0, mode:'Training', auto:[]
+  };
+
+  // Keyboard layout + finger assignment
+  const keyboardRows = [
+    ['`','1','2','3','4','5','6','7','8','9','0','-','=','Backspace'],
+    ['Tab','q','w','e','r','t','y','u','i','o','p','[',']','\\'],
+    ['Caps','a','s','d','f','g','h','j','k','l',';','\'','Enter'],
+    ['Shift','z','x','c','v','b','n','m',',','.','/','Shift'],
+    ['Space']
+  ];
+  const fingerAssign = {'tab':1,'caps':1,'shift':1,'q':1,'a':1,'z':1,'`':1,'1':1,'w':2,'s':2,'x':2,'2':2,'e':3,'d':3,'c':3,'3':3,'r':4,'t':4,'f':4,'g':4,'v':4,'b':4,'4':4,'5':4,
+    'y':4,'u':4,'h':4,'j':4,'n':4,'m':3,'6':4,'7':4,'i':3,'k':3,',':2,'o':2,'l':2,'.':1,'p':1,';':1,'/':1,'[':1,']':1,'\\':1,'8':3,'9':2,'0':1,'-':1,'=':1,"'":1,' ':5,'space':5,'enter':5};
+
+  // Audio (WebAudio) for key & error
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const audioCtx = AudioCtx ? new AudioCtx() : null;
+  function playTone(type){
+    if(!D.soundToggle.checked) return;
+    if(!audioCtx) return;
+    if(audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type==='ok' ? 'sine' : 'square';
+    o.frequency.value = type==='ok' ? 900 : 220;
+    g.gain.value = 0.0001;
+    o.connect(g); g.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(type==='ok'?0.06:0.12, now+0.001);
+    o.start(now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now+ (type==='ok'?0.08:0.2));
+    o.stop(now+ (type==='ok'?0.09:0.21));
+  }
+
+  // Levels generation
+  function generateLevels(){
+    const words = ["the","quick","brown","fox","jumps","over","lazy","dog","practice","typing","speed","accuracy","learn","home","row","finger","guide","master","focus","train","level","progress","skill","build","keyboard","hands","improve"];
+    const arr=[];
+    for(let i=1;i<=TOTAL_LEVELS;i++){
+      let meta={text:'', mini:null, desc:''};
+      if(i<=10){
+        const groups=["f j d k s l a ;","a s d f j k l ;","f j d k","a s","s l"];
+        meta.text = groups[(i-1)%groups.length].replace(/\s+/g,' ').repeat(6);
+        meta.desc = "Home row building blocks";
+      } else if(i<=30){
+        meta.text = Array.from({length:8+Math.floor((i-11)/2)},()=>words[Math.floor(Math.random()*words.length)]).join(' ');
+        meta.desc = "Short words practice";
+      } else if(i<=60){
+        meta.text = Array.from({length:12+Math.floor((i-31)/3)},()=>words[Math.floor(Math.random()*words.length)]).join(' ');
+        meta.desc = "Sentence fragments and mixing rows";
+      } else if(i<=85){
+        let s = '';
+        for(let p=0;p<2;p++){
+          s += capitalize(words[Math.floor(Math.random()*words.length)]) + ' ' + words[Math.floor(Math.random()*words.length)] + '. ';
+        }
+        meta.text = s;
+        meta.desc = "Sentences practice";
+      } else {
+        let para = '';
+        for(let p=0;p<3;p++){
+          para += capitalize(words[Math.floor(Math.random()*words.length)]) + ' ' + Array.from({length:10+Math.floor(Math.random()*10)},()=>words[Math.floor(Math.random()*words.length)]).join(' ') + '. ';
+        }
+        meta.text = para;
+        meta.desc = "Paragraph practice";
+      }
+      if(i%17===0) meta.mini='falling';
+      if(i%29===0) meta.mini='race';
+      arr.push(meta);
+    }
+    return arr;
+  }
+  function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+  // Render keyboard
+  function renderKeyboard(){
+    D.keyboard.innerHTML='';
+    keyboardRows.forEach(row=>{
+      const rowEl=document.createElement('div'); rowEl.className='row';
+      row.forEach(key=>{
+        const k=document.createElement('div'); k.className='key';
+        const kl = key.toLowerCase();
+        const display = key === 'Space' ? '' : key;
+        if(key.toLowerCase() === 'space') k.classList.add('space');
+        if(key.length>5 && key!=='Space') k.classList.add('wide');
+        k.textContent = display;
+        const lookup = (kl===' ' ? 'space' : kl);
+        const f = fingerAssign[lookup] || 5;
+        k.classList.add('finger-'+f);
+        k.dataset.key = lookup;
+        rowEl.appendChild(k);
+      });
+      D.keyboard.appendChild(rowEl);
+    });
+  }
+
+  // Persistence
+  function saveState(){
+    try{
+      const s = {level:state.level, sub:state.sub, bestWPM:state.bestWPM, plays:state.plays};
+      localStorage.setItem(STATE_KEY, JSON.stringify(s));
+    }catch(e){}
+  }
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STATE_KEY);
+      if(raw){
+        const s = JSON.parse(raw);
+        if(s.level) state.level = s.level;
+        if(s.sub) state.sub = s.sub;
+        if(s.bestWPM) state.bestWPM = s.bestWPM;
+        if(s.plays) state.plays = s.plays;
+      }
+    }catch(e){}
+  }
+  function saveBoard(entry){
+    try{
+      const raw = localStorage.getItem(BOARD_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      arr.unshift(entry);
+      arr.sort((a,b)=>b.wpm - a.wpm);
+      localStorage.setItem(BOARD_KEY, JSON.stringify(arr.slice(0,50)));
+    }catch(e){}
+  }
+  function loadBoard(){ try{ const raw = localStorage.getItem(BOARD_KEY); return raw?JSON.parse(raw):[];}catch(e){return [];} }
+
+  // Prompt rendering
+  function renderPrompt(text){
+    D.prompt.innerHTML='';
+    const cleaned = text.replace(/\r/g,'').replace(/\n/g,' \n ');
+    for(let i=0;i<cleaned.length;i++){
+      const sp = document.createElement('span'); sp.className='char'; sp.textContent = cleaned[i];
+      D.prompt.appendChild(sp);
+    }
+    const chars = D.prompt.querySelectorAll('.char');
+    if(chars[0]) chars[0].classList.add('cursor');
+  }
+
+  // Stats & timing
+  let statInterval = null;
+  function resetStats(){
+    state.started=false; state.startTime=null; state.elapsed=0;
+    state.typedChars=0; state.correctChars=0; state.errors=0;
+    D.statWpm.textContent='0'; D.statAcc.textContent='100%'; D.statErr.textContent='0'; D.statTime.textContent='00:00';
+    if(statInterval){ clearInterval(statInterval); statInterval=null; }
+  }
+  function startTimerOnce(){
+    if(state.started) return;
+    state.started=true; state.startTime=Date.now();
+    statInterval = setInterval(()=>{
+      state.elapsed = Math.floor((Date.now()-state.startTime)/1000);
+      D.statTime.textContent = formatTime(state.elapsed);
+      updateStats();
+    },500);
+  }
+  function formatTime(s){ const m=String(Math.floor(s/60)).padStart(2,'0'); const ss=String(s%60).padStart(2,'0'); return m+':'+ss; }
+  function updateStats(){
+    const minutes = Math.max(1/60, state.elapsed/60);
+    const wpm = Math.round((state.typedChars/5)/minutes);
+    const acc = state.typedChars>0 ? Math.round((state.correctChars/state.typedChars)*100) : 100;
+    D.statWpm.textContent = isFinite(wpm)?wpm:0;
+    D.statAcc.textContent = acc + '%';
+    D.statErr.textContent = state.errors;
+  }
+
+  // Input processing
+  function processInput(){
+    const val = D.input.value;
+    const spans = D.prompt.querySelectorAll('.char');
+    spans.forEach(s=>s.classList.remove('cursor'));
+    let correct=0;
+    for(let i=0;i<spans.length;i++){
+      const expected = spans[i].textContent;
+      const typed = val[i];
+      spans[i].classList.remove('correct','incorrect');
+      if(typed===undefined) {}
+      else if(typed===expected){ spans[i].classList.add('correct'); correct++; }
+      else { spans[i].classList.add('incorrect'); }
+    }
+    const nextIdx = Math.min(val.length, spans.length-1);
+    if(spans[nextIdx]) spans[nextIdx].classList.add('cursor');
+
+    state.typedChars = val.length;
+    state.correctChars = correct;
+    state.errors = Math.max(0, state.typedChars - state.correctChars);
+    updateStats();
+
+    if(state.mode==='Training' && state.typedChars>=spans.length && spans.length>0){
+      finishLevel();
+    }
+  }
+
+  function finishLevel(){
+    if(statInterval){ clearInterval(statInterval); statInterval=null; }
+    const minutes = Math.max(1/60, Math.max(1, state.elapsed)/60);
+    const wpm = Math.round((state.typedChars/5)/minutes);
+    const acc = state.typedChars>0 ? Math.round((state.correctChars/state.typedChars)*100) : 100;
+    state.plays+=1; if(wpm>state.bestWPM) state.bestWPM=wpm;
+    saveBoard({level:state.level,wpm,acc,date:Date.now()});
+    saveState();
+    showResults({wpm,acc,err:state.errors});
+  }
+
+  function showResults(s){
+    const div = document.createElement('div');
+    div.style.position='fixed'; div.style.inset=0; div.style.background='rgba(2,6,23,0.6)'; div.style.display='flex';
+    div.style.alignItems='center'; div.style.justifyContent='center'; div.style.zIndex=9999;
+    div.innerHTML = `<div style="background:linear-gradient(180deg,#071428,#071a2c);padding:18px;border-radius:10px;width:520px;box-shadow:0 20px 60px rgba(1,2,8,0.8)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><h2 style="margin:0">Level Results</h2><div style="color:var(--muted);font-size:13px">Keep practicing — consistency beats speed.</div></div>
+        <div><button id="closeRes" class="ghost">Close</button></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px">
+        <div style="background:var(--glass);padding:12px;border-radius:8px;text-align:center"><div style="font-size:12px;color:var(--muted)">WPM</div><div style="font-weight:800;font-size:20px">${s.wpm}</div></div>
+        <div style="background:var(--glass);padding:12px;border-radius:8px;text-align:center"><div style="font-size:12px;color:var(--muted)">Accuracy</div><div style="font-weight:800;font-size:20px">${s.acc}%</div></div>
+        <div style="background:var(--glass);padding:12px;border-radius:8px;text-align:center"><div style="font-size:12px;color:var(--muted)">Errors</div><div style="font-weight:800;font-size:20px">${s.err}</div></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button id="nextRes" class="btn">Next</button></div>
+    </div>`;
+    document.body.appendChild(div);
+    document.getElementById('closeRes').onclick = ()=>div.remove();
+    document.getElementById('nextRes').onclick = ()=>{ div.remove(); nextSubOrLevel(); };
+  }
+
+  function nextSubOrLevel(){
+    if(state.sub < SUBLEVELS) state.sub += 1;
+    else { if(state.level < TOTAL_LEVELS) state.level += 1; state.sub = 1; }
+    saveState(); loadCurrent();
+  }
+
+  // Input handlers
+  D.input.addEventListener('keydown', (e)=>{
+    if(e.key==='Tab') e.preventDefault();
+    if(audioCtx && audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
+    // play tone preview on keystroke but check correct/wrong in input event
+    // highlight on-screen key
+    highlightOnscreen(e.key);
+    if(e.key.length===1) startTimerOnce();
+  });
+  D.input.addEventListener('input', ()=>processInput());
+
+  // Visual keyboard highlight
+  function highlightOnscreen(key){
+    if(!D.guidanceToggle.checked) return;
+    const k = key.toLowerCase();
+    const all = D.keyboard.querySelectorAll('.key');
+    all.forEach(el=>el.classList.remove('active'));
+    all.forEach(el=>{
+      const dk = el.dataset.key;
+      if(dk === k || (k===' ' && dk==='space') || (k==='enter' && dk==='enter')) el.classList.add('active');
+    });
+  }
+
+  // Generate level list UI
+  function renderLevelList(){
+    D.levelList.innerHTML='';
+    for(let i=1;i<=TOTAL_LEVELS;i++){
+      const li = document.createElement('div'); li.className='level-item';
+      if(i>state.level) li.classList.add('locked');
+      const left = document.createElement('div'); left.innerHTML = `<div style="font-weight:700">Level ${i}</div><div class="small">${getStageLabel(i)}</div>`;
+      const right = document.createElement('div');
+      const btn = document.createElement('button'); btn.className='ghost'; btn.textContent='Play';
+      btn.onclick = ()=>{ goToLevel(i); };
+      right.appendChild(btn);
+      li.appendChild(left); li.appendChild(right);
+      D.levelList.appendChild(li);
+    }
+  }
+  function getStageLabel(i){ if(i<=10) return 'Home row'; if(i<=30) return 'Words'; if(i<=60) return 'Sentences'; if(i<=85) return 'Paragraphs'; return 'Speed Test'; }
+
+  function goToLevel(n){ state.level = Math.max(1, Math.min(TOTAL_LEVELS,n)); state.sub = 1; saveState(); loadCurrent(); }
+
+  // Mini-game: Falling words (canvas)
+  const fc = D.fallingCanvas; const fctx = fc.getContext('2d');
+  let fallingWords = [], fallingInterval = null, fallingActive=false;
+  function startFalling(){
+    fallingWords = [];
+    fallingActive = true;
+    spawnFalling();
+    if(fallingInterval) clearInterval(fallingInterval);
+    fallingInterval = setInterval(spawnFalling, 1600);
+    requestAnimationFrame(fallLoop);
+  }
+  function spawnFalling(){
+    const pool = ['focus','speed','practice','typing','master','keyboard','accuracy','train','level','progress','skill'];
+    const w = pool[Math.floor(Math.random()*pool.length)];
+    fallingWords.push({text:w,x: Math.random()*(fc.width-60)+20, y:-10, speed: 0.6+Math.random()*1.2});
+  }
+  function fallLoop(){
+    fctx.clearRect(0,0,fc.width,fc.height);
+    fctx.fillStyle='rgba(255,255,255,0.06)';
+    fctx.fillRect(0,0,fc.width,fc.height);
+    fctx.font='18px Inter';
+    for(let i=fallingWords.length-1;i>=0;i--){
+      const fw = fallingWords[i];
+      fctx.fillStyle='white';
+      fctx.fillText(fw.text, fw.x, fw.y);
+      fw.y += fw.speed;
+      if(fw.y > fc.height+20) fallingWords.splice(i,1);
+    }
+    if(fallingActive) requestAnimationFrame(fallLoop);
+  }
+  // On input, clear matching word
+  function handleFallingOnInput(val){
+    if(!fallingActive) return;
+    for(let i=fallingWords.length-1;i>=0;i--){
+      if(val.endsWith(fallingWords[i].text + ' ') || val.endsWith(fallingWords[i].text)){
+        fallingWords.splice(i,1);
+        break;
+      }
+    }
+  }
+
+  // Load current level
+  function loadCurrent(){
+    if(!state.auto || state.auto.length!==TOTAL_LEVELS) state.auto = generateLevels();
+    const meta = state.auto[state.level-1];
+    state.mode = 'Training';
+    D.modeLabel.textContent = state.mode;
+    let text = meta.text;
+    if(state.sub===1) text = pickSnippetForLevel(state.level, meta.text, 60);
+    else if(state.sub===2) text = pickSnippetForLevel(state.level, meta.text, 120);
+    else {
+      if(meta.mini){ if(meta.mini==='falling'){ state.mode='Falling'; D.modeLabel.textContent='Falling'; startFalling(); } else if(meta.mini==='race'){ state.mode='Race'; D.modeLabel.textContent='Race'; } }
+      text = meta.text;
+    }
+    renderPrompt(text);
+    D.input.value=''; D.input.focus();
+    resetStats();
+    D.uiLevel.textContent = state.level;
+    D.topLevel.textContent = state.level + ' / ' + TOTAL_LEVELS;
+    const pct = Math.round(((state.level-1)/(TOTAL_LEVELS-1))*100);
+    D.progressBar.style.width = pct + '%';
+    D.uiProgress.textContent = pct + '%';
+    D.uiBest.textContent = state.bestWPM;
+    D.uiPlayed.textContent = state.plays;
+    D.subLevel.textContent = state.sub;
+    D.difficulty.textContent = meta.desc || getStageLabel(state.level);
+    renderLevelList();
+    renderLeaderboard();
+  }
+
+  function pickSnippetForLevel(level, text, maxLen){
+    if(!text) return '';
+    let t = text.replace(/\s+/g,' ').trim();
+    if(t.length<=maxLen) return t;
+    if(level<=30) return t.slice(0,maxLen);
+    if(level<=60) return t.slice(0, Math.min(maxLen, Math.floor(t.length/2)));
+    return t.slice(0,maxLen);
+  }
+
+  // Leaderboard
+  function renderLeaderboard(){
+    const arr = loadBoard();
+    if(!arr.length){ D.leaderboard.textContent='No plays yet'; return; }
+    D.leaderboard.innerHTML = arr.slice(0,6).map((r,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,0.03)"><div>${i+1}. L${r.level}</div><div style="color:var(--muted)">${r.wpm} WPM</div></div>`).join('');
+  }
+
+  // Interaction buttons
+  D.skipBtn.addEventListener('click', ()=>{ if(confirm('Skip this level?')){ if(state.level<TOTAL_LEVELS) state.level++; state.sub=1; saveState(); loadCurrent(); }});
+  D.nextBtn.addEventListener('click', ()=>{ nextSubOrLevel(); });
+  D.finishBtn.addEventListener('click', ()=>{ finishLevel(); });
+  D.restartBtn.addEventListener('click', ()=>{ if(confirm('Restart sub-level?')) loadCurrent(); });
+  D.resumeBtn.addEventListener('click', ()=>{ loadCurrent(); D.input.focus(); });
+  D.resetBtn.addEventListener('click', ()=>{ if(confirm('Reset all progress?')){ localStorage.removeItem(STATE_KEY); localStorage.removeItem(BOARD_KEY); location.reload(); }});
+  D.showResultsBtn.addEventListener('click', ()=>{ alert('Best WPM: '+state.bestWPM+' • Plays: '+state.plays); });
+  D.guideBtn.addEventListener('click', ()=>{ D.guidanceToggle.checked = !D.guidanceToggle.checked; });
+
+  // Input events for sounds & falling words
+  D.input.addEventListener('input', ()=>{
+    processInput();
+    handleFallingOnInput(D.input.value);
+  });
+  D.input.addEventListener('keydown', (e)=>{
+    if(e.key.length===1 || e.key===' '){
+      // check expected char for sound
+      const spans = D.prompt.querySelectorAll('.char');
+      const exp = spans[state.typedChars] ? spans[state.typedChars].textContent : '';
+      if(e.key === exp) playTone('ok'); else playTone('err');
+    }
+  });
+
+  // Init
+  function init(){
+    loadState();
+    if(!state.auto || state.auto.length!==TOTAL_LEVELS) state.auto = generateLevels();
+    renderKeyboard();
+    renderLevelList();
+    loadCurrent();
+    // canvas sizing
+    const rect = D.fallingCanvas.getBoundingClientRect();
+    D.fallingCanvas.width = rect.width * window.devicePixelRatio;
+    D.fallingCanvas.height = rect.height * window.devicePixelRatio;
+    D.fallingCanvas.style.width = rect.width + 'px';
+    D.fallingCanvas.style.height = rect.height + 'px';
+    fctx.setTransform(window.devicePixelRatio,0,0,window.devicePixelRatio,0,0);
+  }
+
+  // Expose debug
+  window.TMPro = {state, loadCurrent, goToLevel};
+
+  init();
+})();
+</script>
+</body>
+</html>
